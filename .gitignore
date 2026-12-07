@@ -1,6 +1,10 @@
 node_modules
 dist
+sql
+.vercel
+.DS_Store
+
+# Secrets: ignore every .env file except the committed template
 .env
 .env.*
 .env.example
-.DS_Store

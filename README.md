@@ -20,6 +20,14 @@ Only the plant shop project's URL and publishable/anon key belong in `.env`. Eve
 
 When deploying `dist/`, configure the host to serve `index.html` for unknown paths (SPA fallback) so `/plants` etc. work on reload. In Supabase Auth → URL Configuration, allow `<your-site>/account` as a redirect URL (used for email confirmation and password reset).
 
+## Deploy to Vercel
+
+1. vercel.com → **Add New → Project** → import the GitHub repo. Vercel reads `vercel.json` (Vite preset, `npm ci`, `npm run build`, output `dist`). If `package.json` is not at the repo root, set **Root Directory** to that folder.
+2. **Settings → Environment Variables** (Production and Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` — see `.env.example`. Only the publishable/anon key, never a secret key.
+3. Deploy. `vercel.json` already adds the SPA fallback (so `/plants` survives a reload) and security headers (CSP, HSTS, X-Frame-Options, etc.).
+4. Supabase → **Authentication → URL Configuration**: set **Site URL** to `https://<your-app>.vercel.app` and add `https://<your-app>.vercel.app/account` to **Redirect URLs** (email confirmation and password reset).
+5. Run `SQL/07_security_hardening.sql` once in the Supabase SQL Editor.
+
 ## Project structure
 
 ```
