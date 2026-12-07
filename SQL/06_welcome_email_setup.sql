@@ -1,0 +1,43 @@
+-- Plant Shop: welcome email setup notes
+--
+-- The welcome email is sent by a Supabase Edge Function using an email provider
+-- such as Resend. Do NOT send email directly from browser JavaScript and do NOT
+-- put RESEND_API_KEY or SUPABASE_SERVICE_ROLE_KEY in frontend files.
+--
+-- Recommended flow:
+-- 1. Auth user is created.
+-- 2. Trigger in 01_schema.sql creates public.profiles row.
+-- 3. Configure a Supabase Database Webhook on INSERT to public.profiles.
+-- 4. Webhook calls the `send-welcome-email` Edge Function.
+-- 5. Edge Function validates the webhook secret, obtains the user's email,
+--    sends one welcome message via Resend, then inserts into
+--    public.welcome_email_events.
+-- 6. Before sending, the function checks whether welcome_email_events already
+--    contains this user_id. This prevents duplicate welcome messages.
+--
+-- Required Edge Function secrets (set with Supabase CLI or Dashboard):
+--   SUPABASE_URL
+--   SUPABASE_SERVICE_ROLE_KEY
+--   RESEND_API_KEY
+--   WELCOME_WEBHOOK_SECRET
+--
+-- The Edge Function must:
+-- - verify the webhook secret using a constant-time comparison where practical;
+-- - validate the profile/user ID and fetch the email from Supabase Auth/admin API;
+-- - skip if welcome_email_events already contains the user_id;
+-- - send exactly one welcome email;
+-- - insert the event only after the provider confirms successful delivery;
+-- - handle retries safely and avoid exposing secrets in logs or responses.
+--
+-- Configure the Database Webhook in Supabase Dashboard:
+-- Database -> Webhooks -> Create webhook
+-- Table: public.profiles
+-- Event: INSERT
+-- Type: Supabase Edge Function
+-- Function: send-welcome-email
+-- Add header: x-welcome-webhook-secret: <same secret as WELCOME_WEBHOOK_SECRET>
+--
+-- If email confirmation is enabled in Supabase Auth, decide whether the welcome
+-- email should be sent immediately after account creation or only after email
+-- confirmation. The simple profile INSERT webhook sends after account creation.
+-- Supabase's own confirmation email is separate and configured in Auth -> Email.

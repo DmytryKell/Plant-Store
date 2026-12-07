@@ -1,0 +1,6 @@
+/* React version: make the `hidden` attribute win over component display rules
+   (e.g. .account-sidebar nav a { display: flex }), so account navigation items
+   and the sign-out button really hide when they don't apply. */
+[hidden] {
+  display: none !important;
+}
